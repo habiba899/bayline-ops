@@ -1,18 +1,20 @@
 """Return checks count calendar days after delivery."""
 
 from datetime import timedelta
-
+from zoneinfo import ZoneInfo
 from ..models import ReturnDecision, ReturnReason
 from ..status import events_at
-
+from ..geography import CITIES
 
 def check_return(shipment, events, merchant, existing_returns, requested_at) -> ReturnDecision:
+    tz = ZoneInfo(CITIES[shipment.destination_city].time_zone)
     delivered = [e for e in events_at(events, requested_at) if e.code == "DELIVERED"]
     day = None
     last = None
     if delivered:
-        delivery_date = delivered[-1].occurred_at.date()
-        day = (requested_at.date() - delivery_date).days
+        delivery_date = delivered[-1].occurred_at.astimezone(tz).date()
+        request_date = requested_at.astimezone(tz).date()
+        day = (request_date - delivery_date).days
         last = delivery_date + timedelta(days=30)
     if day is None or day < 0:
         reason = ReturnReason.NOT_DELIVERED
