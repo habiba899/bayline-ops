@@ -2,9 +2,11 @@
 
 from datetime import timedelta
 from zoneinfo import ZoneInfo
+
+from ..geography import CITIES
 from ..models import ReturnDecision, ReturnReason
 from ..status import events_at
-from ..geography import CITIES
+
 
 def check_return(shipment, events, merchant, existing_returns, requested_at) -> ReturnDecision:
     tz = ZoneInfo(CITIES[shipment.destination_city].time_zone)
